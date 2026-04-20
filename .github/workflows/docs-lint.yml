@@ -1,0 +1,35 @@
+name: Docs Lint
+
+on:
+  pull_request:
+    paths:
+      - 'docs/**'
+      - 'decisions/**'
+      - 'README.md'
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Markdown Lint
+        uses: DavidAnson/markdownlint-cli2-action@v19
+        with:
+          globs: |
+            docs/**/*.md
+            decisions/**/*.md
+
+      - name: Check frontmatter
+        run: |
+          errors=0
+          for file in $(find docs -name "*.md" -not -name "README.md" -not -empty); do
+            if ! head -1 "$file" | grep -q "^---$"; then
+              echo "::error file=$file::Missing frontmatter"
+              errors=$((errors + 1))
+            fi
+          done
+          if [ $errors -gt 0 ]; then
+            echo "Found $errors files without frontmatter"
+            exit 1
+          fi
