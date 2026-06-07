@@ -134,3 +134,5 @@ status: draft | review | published
 ## 라이선스
 
 MIT
+
+> hermes-task 자동 워크플로우 e2e 검증 (2026-06-07)
